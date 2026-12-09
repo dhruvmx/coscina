@@ -1,0 +1,20 @@
+<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="128" height="128" fill="#E5E5E5"/>
+<g id="Generated icon">
+<g id="upper-rail">
+<path id="Vector" d="M72 24H24V36H72V24Z" fill="#175B45"/>
+<path id="Vector_2" d="M104 24H84V36H104V24Z" fill="#175B45"/>
+</g>
+<g id="middle-rail">
+<path id="Vector_3" d="M52 46H34V58H52V46Z" fill="#175B45"/>
+<path id="Vector_4" d="M94 46H64V58H94V46Z" fill="#175B45"/>
+</g>
+<g id="lower-rail">
+<path id="Vector_5" d="M58 68H44V80H58V68Z" fill="#175B45"/>
+<path id="Vector_6" d="M84 68H70V80H84V68Z" fill="#175B45"/>
+</g>
+<g id="precision-square">
+<path id="Vector_7" d="M70 92H58V104H70V92Z" fill="#175B45"/>
+</g>
+</g>
+</svg>
