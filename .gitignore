@@ -8,3 +8,5 @@ playwright-report/
 *.tsbuildinfo
 .taste-skill/
 supabase/.temp/
+.shots/
+evidence/redesign/sheets/

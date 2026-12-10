@@ -1,0 +1,7 @@
+WARN  /                             2 em/en dash(es) in visible text (read as AI tell; rewrite)
+WARN  /docs                         2 em/en dash(es) in visible text (read as AI tell; rewrite)
+WARN  site                          404 page has no <h1> (design it: a way back, in the site voice)
+
+6 pages crawled from http://127.0.0.1:4400/
+heaviest page /: ~357 KB | html 8 | JS 291 (gz) | CSS 11 (gz) | fonts 47 | images 0
+0 FAIL, 3 WARN

@@ -2,14 +2,10 @@ import type { ExtractionRequest, ExtractionResult } from "@/lib/schema";
 import { parsePage } from "./parser";
 import { markdown } from "./format";
 import { redactDeep } from "@/lib/compliance/pii";
+import { demoProduct } from "@/data/demo-product";
 const fixtures = {
   products: [
-    {
-      name: "Arc desk light",
-      price: 89,
-      description: "Adjustable aluminium task light",
-      url: "https://demo.coscina.test/products/arc",
-    },
+    demoProduct,
     {
       name: "Ridge notebook",
       price: 24,

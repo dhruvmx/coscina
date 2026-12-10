@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Brand } from "@/components/brand";
 import { Footer } from "@/components/footer";
+import { demoProduct } from "@/data/demo-product";
 const documents = {
   terms: {
     title: "Terms of Service",
@@ -135,15 +136,16 @@ const documents = {
       ],
       [
         "6. API request contract",
-        "Required fields: url (HTTPS for live), prompt (5–1000 characters), fields (1–16 unique objects with name and type), attest (true), template (products, papers, jobs or docs), and redact (boolean, default true). The response includes data, markdown and metadata: source, mode, latencyMs, fields, records, tokens, compliance and timestamp. HTTP 400 means invalid input, 401 requires sign-in, 422 means a rejected source or extraction, 429 is a quota limit and 503 means the operator has not activated live extraction.",
+        "Required fields: url (HTTPS for live), prompt (5-1000 characters), fields (1-16 unique objects with name and type), attest (true), template (products, papers, jobs or docs), and redact (boolean, default true). The response includes data, markdown and metadata: source, mode, latencyMs, fields, records, tokens, compliance and timestamp. HTTP 400 means invalid input, 401 requires sign-in, 422 means a rejected source or extraction, 429 is a quota limit and 503 means the operator has not activated live extraction.",
       ],
       [
         "7. Saved recipes and account privacy",
-        "Saving stores the URL, prompt, schema, template and redaction preference, not the extraction result. Open Saved recipes in the dashboard to restore one. A restored recipe requires a fresh access attestation. Sign out using the account control in the sidebar. Contact the operator for data deletion or account support.",
+        "Saving stores the URL, prompt, schema, template and redaction preference, not the extraction result. Open Saved recipes in the dashboard to restore one. A restored recipe requires a fresh access attestation. Sign out using the account control in the header. Contact the operator for data deletion or account support.",
       ],
     ],
   },
 } as const;
+export const dynamicParams = false;
 export function generateStaticParams() {
   return Object.keys(documents).map((document) => ({ document }));
 }
@@ -158,6 +160,11 @@ export async function generateMetadata({
       document in documents
         ? documents[document as keyof typeof documents].title
         : "Not found",
+    description:
+      document in documents
+        ? documents[document as keyof typeof documents].lede
+        : "This source could not be found.",
+    alternates: { canonical: "/" + document },
   };
 }
 export default async function Document({
@@ -186,15 +193,40 @@ export default async function Document({
             jurisdiction-specific review before commercial launch.
           </p>
         )}
-        {doc.sections.map(([heading, body], i) => (
-          <section key={heading}>
-            <h2>{heading}</h2>
-            <p>{body}</p>
-            {document === "bot-info" && i === 1 && (
-              <pre>{"User-agent: Coscina\nDisallow: /\nCrawl-delay: 10"}</pre>
-            )}
-          </section>
-        ))}
+        {document === "docs" && <section className="worked-example">
+          <span className="section-kicker">A record from the bundled demo</span>
+          <h2>One source. Explicit fields.</h2>
+          <div className="worked-pair">
+            <div><span>Source HTML · first catalog record</span><pre>{'<script type="application/ld+json">\n' + JSON.stringify([demoProduct], null, 2) + '\n</script>'}</pre></div>
+            <div><span>Returned record · requested fields only</span><pre>{JSON.stringify({name: demoProduct.name, price: demoProduct.price, rating: null}, null, 2)}</pre><p><code>rating</code> is missing from the source. It returns <code>null</code>.</p></div>
+          </div>
+          <p>Request <code>name</code> as a string, <code>price</code> as a number and <code>rating</code> as a number. The parser reads the JSON-LD inside the HTML, keeps the requested fields and leaves missing values empty. This example is shortened to one catalog record.</p>
+        </section>}
+        <div className="document-body">
+          <aside className="document-index">
+            <nav aria-label="On this page">
+              <span>On this page</span>
+              {doc.sections.map(([heading], i) => (
+                <Link key={heading} href={`#section-${i}`}>
+                  {heading.replace(/^\d+\.\s*/, "")}
+                </Link>
+              ))}
+            </nav>
+          </aside>
+          <div className="document-content">
+            {doc.sections.map(([heading, body], i) => (
+              <section id={`section-${i}`} key={heading}>
+                <h2>{heading}</h2>
+                <p>{body}</p>
+                {document === "bot-info" && i === 1 && (
+                  <pre>
+                    {"User-agent: Coscina\nDisallow: /\nCrawl-delay: 10"}
+                  </pre>
+                )}
+              </section>
+            ))}
+          </div>
+        </div>
         {document === "bot-info" && (
           <section>
             <h2>Contact the maintainer</h2>
@@ -232,8 +264,10 @@ export default async function Document({
               )}
             </pre>
             <p>
-              <Link href="/">Try the workbench</Link> ·{" "}
-              <Link href="/bot-info">Publisher policy</Link>
+              <Link className="primary document-cta" href="/#workbench">
+                Open extraction studio ↗
+              </Link>{" "}
+              <Link className="document-policy" href="/bot-info">Publisher policy</Link>
             </p>
           </>
         )}

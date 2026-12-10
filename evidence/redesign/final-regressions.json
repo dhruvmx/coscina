@@ -1,0 +1,22 @@
+{
+  "results": [
+    {
+      "check": "404 HTTP status and title",
+      "passed": true
+    },
+    {
+      "check": "Docs hovered CTA and policy target",
+      "color": "rgb(11, 13, 16)",
+      "passed": true
+    },
+    {
+      "check": "Island steps aside down and returns up",
+      "passed": true
+    },
+    {
+      "check": "Phone island reserves headline space and settles after actual result",
+      "passed": true
+    }
+  ],
+  "errors": []
+}

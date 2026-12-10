@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-export const alt = "Coscina — Web data, with structure.";
+export const alt = "Coscina | The web. Distilled.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export default function Image() {
@@ -10,9 +10,9 @@ export default function Image() {
         height: "100%",
         display: "flex",
         flexDirection: "column",
-        background: "#edf2e7",
+        background: "#08090b",
         padding: "70px",
-        color: "#175b45",
+        color: "#f1f2f4",
       }}
     >
       <div
@@ -27,31 +27,31 @@ export default function Image() {
         <svg width="46" height="46" viewBox="0 0 32 32">
           <path
             d="M4 6h24v5H4zM4 14h16v5H4zM4 22h8v5H4zM23 22h5v5h-5z"
-            fill="#175b45"
+            fill="#f1f2f4"
           />
         </svg>
         coscina
       </div>
       <div
         style={{
-          fontSize: 78,
+          fontSize: 100,
           lineHeight: 1.1,
           letterSpacing: -4,
           marginTop: 95,
           display: "flex",
         }}
       >
-        Web data, with structure.
+        The web. Distilled.
       </div>
       <div
         style={{
           fontSize: 26,
-          color: "#5e7054",
+          color: "#a3a6ae",
           marginTop: 24,
           display: "flex",
         }}
       >
-        Describe what matters. Extract the structure.
+        Keep the signal. Leave the noise.
       </div>
       <div
         style={{

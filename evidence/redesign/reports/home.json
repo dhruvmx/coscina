@@ -1,0 +1,159 @@
+{
+  "url": "http://127.0.0.1:4400/",
+  "errors": [],
+  "failed": [],
+  "desktop": {
+    "loadMs": 244,
+    "loaderMs": null,
+    "settledMs": 2809,
+    "vitals": {
+      "lcpMs": 228,
+      "lcpElement": "span",
+      "cls": 0
+    },
+    "height": 3235,
+    "overflowX": false,
+    "offenders": [],
+    "h1": [
+      "The web.\nDistilled."
+    ],
+    "smallTargets": [],
+    "glHidden": [],
+    "title": "Coscina | The web. Distilled.",
+    "glOn": false,
+    "scrollFps": {
+      "fps": 60,
+      "worstFrameMs": 17
+    },
+    "nav": {
+      "href": "/docs",
+      "scrollYAfter": 0,
+      "title": "From page to structured data. · Coscina"
+    },
+    "idleMotion": true,
+    "idleAt": "top"
+  },
+  "mobile": {
+    "throttled": true,
+    "loadMs": 2030,
+    "loaderMs": null,
+    "settledMs": null,
+    "vitals": {
+      "lcpMs": 1220,
+      "lcpElement": "p.hero-description",
+      "cls": 0
+    },
+    "height": 3952,
+    "overflowX": false,
+    "offenders": [],
+    "h1": [
+      "The web.\nDistilled."
+    ],
+    "smallTargets": [],
+    "glHidden": [],
+    "title": "Coscina | The web. Distilled.",
+    "glOn": false,
+    "scrollFps": {
+      "fps": 59,
+      "worstFrameMs": 50
+    }
+  },
+  "files": [
+    "C:\\Users\\dhruv\\Documents\\Codex\\2026-12-09\\i-x20\\outputs\\coscina\\.shots\\pass4\\home\\d-00-firstpaint.png",
+    "C:\\Users\\dhruv\\Documents\\Codex\\2026-12-09\\i-x20\\outputs\\coscina\\.shots\\pass4\\home\\d-01-hero.png",
+    "C:\\Users\\dhruv\\Documents\\Codex\\2026-12-09\\i-x20\\outputs\\coscina\\.shots\\pass4\\home\\d-02-scroll.png",
+    "C:\\Users\\dhruv\\Documents\\Codex\\2026-12-09\\i-x20\\outputs\\coscina\\.shots\\pass4\\home\\d-03-scroll.png",
+    "C:\\Users\\dhruv\\Documents\\Codex\\2026-12-09\\i-x20\\outputs\\coscina\\.shots\\pass4\\home\\d-90-transition-a.png",
+    "C:\\Users\\dhruv\\Documents\\Codex\\2026-12-09\\i-x20\\outputs\\coscina\\.shots\\pass4\\home\\d-90-transition-b.png",
+    "C:\\Users\\dhruv\\Documents\\Codex\\2026-12-09\\i-x20\\outputs\\coscina\\.shots\\pass4\\home\\d-90-transition-c.png",
+    "C:\\Users\\dhruv\\Documents\\Codex\\2026-12-09\\i-x20\\outputs\\coscina\\.shots\\pass4\\home\\d-91-after-nav.png",
+    "C:\\Users\\dhruv\\Documents\\Codex\\2026-12-09\\i-x20\\outputs\\coscina\\.shots\\pass4\\home\\d-92-back.png",
+    "C:\\Users\\dhruv\\Documents\\Codex\\2026-12-09\\i-x20\\outputs\\coscina\\.shots\\pass4\\home\\k-01-focus.png",
+    "C:\\Users\\dhruv\\Documents\\Codex\\2026-12-09\\i-x20\\outputs\\coscina\\.shots\\pass4\\home\\k-02-focus.png",
+    "C:\\Users\\dhruv\\Documents\\Codex\\2026-12-09\\i-x20\\outputs\\coscina\\.shots\\pass4\\home\\k-03-focus.png",
+    "C:\\Users\\dhruv\\Documents\\Codex\\2026-12-09\\i-x20\\outputs\\coscina\\.shots\\pass4\\home\\k-04-focus.png",
+    "C:\\Users\\dhruv\\Documents\\Codex\\2026-12-09\\i-x20\\outputs\\coscina\\.shots\\pass4\\home\\h-01-rest.png",
+    "C:\\Users\\dhruv\\Documents\\Codex\\2026-12-09\\i-x20\\outputs\\coscina\\.shots\\pass4\\home\\h-01-hover.png",
+    "C:\\Users\\dhruv\\Documents\\Codex\\2026-12-09\\i-x20\\outputs\\coscina\\.shots\\pass4\\home\\h-02-rest.png",
+    "C:\\Users\\dhruv\\Documents\\Codex\\2026-12-09\\i-x20\\outputs\\coscina\\.shots\\pass4\\home\\h-02-hover.png",
+    "C:\\Users\\dhruv\\Documents\\Codex\\2026-12-09\\i-x20\\outputs\\coscina\\.shots\\pass4\\home\\h-03-rest.png",
+    "C:\\Users\\dhruv\\Documents\\Codex\\2026-12-09\\i-x20\\outputs\\coscina\\.shots\\pass4\\home\\h-03-hover.png",
+    "C:\\Users\\dhruv\\Documents\\Codex\\2026-12-09\\i-x20\\outputs\\coscina\\.shots\\pass4\\home\\m-01-hero.png",
+    "C:\\Users\\dhruv\\Documents\\Codex\\2026-12-09\\i-x20\\outputs\\coscina\\.shots\\pass4\\home\\m-02-scroll.png",
+    "C:\\Users\\dhruv\\Documents\\Codex\\2026-12-09\\i-x20\\outputs\\coscina\\.shots\\pass4\\home\\m-03-scroll.png",
+    "C:\\Users\\dhruv\\Documents\\Codex\\2026-12-09\\i-x20\\outputs\\coscina\\.shots\\pass4\\home\\r-01-hero.png",
+    "C:\\Users\\dhruv\\Documents\\Codex\\2026-12-09\\i-x20\\outputs\\coscina\\.shots\\pass4\\home\\r-02-mid.png"
+  ],
+  "notes": [
+    "desktop FPS runs headless on a software GPU: treat it as a floor, not a measurement of real hardware",
+    "mobile runs at 4x CPU slowdown on slow 4G: mobile.vitals and mobile.scrollFps are the numbers that count",
+    "loadMs: ms from navigation to the load event, null if it had not fired after 30 s (desktop) or 60 s (phone); a heavy page takes long, while visitors see content at vitals.lcpMs. loaderMs: ms until the #loader ended, null when the page has none",
+    "settledMs: ms from navigation by which the first screen stopped changing, never before the fixed wait. null: still changing at the cap, either a long intro or continuous motion (a live shader, video); d-01-hero / m-01-hero tell which. reduced.moving: the screen was still changing 1.5 s after load with reduced motion on"
+  ],
+  "keyboard": {
+    "stops": [
+      "a \"Skip to content\"",
+      "a \"coscina\"",
+      "button \"How it works\"",
+      "a \"Docs\"",
+      "a \"Your workspace\"",
+      "button \"Ready to extract\"",
+      "button \"Open the workbench\""
+    ],
+    "skipLinkFirst": true,
+    "noVisibleFocus": [],
+    "invisibleFocus": [],
+    "stuck": false
+  },
+  "hover": {
+    "targets": [
+      {
+        "shot": "h-01",
+        "label": "button \"How it works\"",
+        "interactive": true,
+        "primary": true,
+        "react": "moves",
+        "changed": [
+          "translate"
+        ]
+      },
+      {
+        "shot": "h-02",
+        "label": "button \"Ready to extract\"",
+        "interactive": true,
+        "primary": true,
+        "react": "moves",
+        "changed": [
+          "backgroundColor",
+          "backgroundPosition",
+          "transform"
+        ]
+      },
+      {
+        "shot": "h-03",
+        "label": "button \"Open the workbench\"",
+        "interactive": true,
+        "primary": true,
+        "react": "moves",
+        "changed": [
+          "translate",
+          "boxShadow",
+          "rotate"
+        ]
+      }
+    ],
+    "noHoverChange": [],
+    "colorOnly": [],
+    "covered": [],
+    "cursorFollower": false
+  },
+  "reduced": {
+    "hiddenText": 0,
+    "moving": false
+  },
+  "a11y": {
+    "violations": [],
+    "serious": 0,
+    "contrastNeedsReview": 93
+  }
+}

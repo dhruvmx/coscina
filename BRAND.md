@@ -20,15 +20,15 @@ The geometric sieve mark reduces three decreasing rails to one isolated square: 
 
 | Role | Token | Purpose |
 | --- | --- | --- |
-| Background | `#F6F7F4` | Warm neutral workspace |
-| Paper | `#FFFFFF` | Input and metadata surfaces |
-| Ink | `#202924` | Primary content |
-| Accent | `#175B45` | Primary actions and brand |
-| Muted text | `#54654B` | Accessible secondary labels |
-| Data surface | `#1A2320` | Structured output |
+| Ground | `#08090B` | Near-black canvas |
+| Surface | `#111317` | Graphite glass instruments |
+| Ink | `#F1F2F4` | Primary content |
+| Silver | `#D5D7DD` | Primary actions and highlights |
+| Muted | `#A3A6AE` | Secondary labels |
+| Data surface | `#0C0E11` | Structured output |
 
-Type: Manrope display and wordmark, Inter interface, IBM Plex Mono for data. Fonts are self-hosted under SIL OFL. Text contrast and touch targets are checked in the responsive QA pass. The default theme is light with a dark code surface; a full user-switchable dark interface was not requested.
+The 10 December redesign replaces the original green workspace with the **Signal aperture** identity: black glass, silver type, three sieve layers that separate source fragments into structured fields, and an expandable Dynamic Island for real extraction activity. Plus Jakarta Sans handles display and interface type; JetBrains Mono handles code and instrument labels. Both are self-hosted under SIL OFL. The outlined wordmark geometry is retained and recoloured; the linked Figma file records the earlier exploration, not this new page design. See [DESIGN.md](DESIGN.md) for the full composition and motion system.
 
 Voice: precise, quiet and useful. No invented usage metrics, testimonials, customer logos or performance claims. Demo records are clearly identified fixtures.
 
-No external animation or shader library was added. React Bits, GSAP, Paper Shaders and Awesome Design MD were considered as references; this compact workbench benefits from native CSS feedback and reduced-motion support without their dependencies.
+GSAP 3.15.1 runs the shared motion clock, page transitions, result reveals and island morph. Lenis 1.3.30 supplies smooth scrolling on that clock. GSAP uses its [Standard License](https://gsap.com/standard-license/); Lenis is MIT. React Bits, Paper Shaders and Awesome Design MD were consulted as inspiration; no code was copied and no shader dependency was added. All motion respects reduced-motion settings; visitors can pause the ambient instrument motion from the island.
