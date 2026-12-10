@@ -42,6 +42,8 @@ To activate model extraction, add `OPENAI_API_KEY` to Vercel's encrypted Product
 
 ## Verification
 
+The monochrome redesign was published on 10 December 2026 from commit `2a853357210e551fc6ed279ab3f50ca92f17345b`, deployment `dpl_2M1DkkcH3h5yoyUyyyQL9QTsATFD` (READY). Both production aliases resolve to that deployment. All **10 browser tests passed against https://coscina.vercel.app** after release. The production crawl reports **0 FAIL / 0 WARN** across six pages, approximately 361KB total / 293KB gzipped JS on the largest page. Vercel returned no runtime errors in the checked one-hour window. The production audit and screenshots are saved in `evidence/`.
+
 - Strict TypeScript, ESLint with `--max-warnings 0`, and production build pass.
 - **47 unit/integration tests pass**: parser, robots specificity/encoding, PII, walls, reserved IPs, request size, quotas and refusal before target fetch.
 - **10 Playwright tests pass** across desktop/mobile: attestation, demo, formats, download, snippets, keyboard shortcuts, templates, schema, protected routes, legal navigation, Dynamic Island expansion/results/pause, reduced motion and overflow at 320/390/768/820/1024/1440px. Evidence is in `evidence/`.
