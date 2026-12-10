@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-09T07:09:26.876Z",
+  "generated": "2026-12-10T07:40:37.714Z",
   "packages": 506,
   "copyleft": [
     {
@@ -1465,7 +1465,7 @@
     },
     {
       "name": "css-what",
-      "version": "6.2.2",
+      "version": "8.1.0",
       "license": "BSD-2-Clause",
       "dev": false
     },
