@@ -22,9 +22,9 @@ Working features: four templates; URL/prompt configuration; visual and JSON sche
 
 Supabase email/password, signup confirmation and magic-link code are connected. Server session validation, refresh cookies, protected dashboard, sign-out and error routes are implemented. The Supabase production Site URL and long-form production callback are configured.
 
-Google OAuth code is complete, but the provider is **not yet enabled**. The dedicated Cloud project exists; its app-name draft is Coscina. On 10 December, the user explicitly chose to leave Google consent setup for handoff. Google only offers the signed-in account's support address on its consent form; the operator must select the address they authorise there. The website's approved legal/opt-out contact remains `lallupandey1997@gmail.com`.
+As of 11 December 2026, Google sign-in is **enabled in Supabase** and the Google OAuth audience is **In production**. The user entered the client credentials directly in Supabase. A real Google sign-in to the dashboard and sign-out passed while the app was in testing. The consent support email is `dhruvm2011@gmail.com`; the website's legal/opt-out contact is `lallupandey1997@gmail.com`. Google reports no sensitive/restricted-scope verification required. Branding verification was started and was still in progress when last checked; until approved, Google says Coscina branding is not shown. The post-publication flow has not been tested with a separate non-test account.
 
-Once the support contact is authorised (roughly two minutes if no further Google verification is required):
+Historical setup record (completed unless otherwise stated):
 
 1. In the linked Google Cloud consent setup, select the authorised support address, choose External audience, supply a developer contact, review Google's terms and finish. Keep requested scopes to identity/email/profile. No billing is needed for OAuth. If using Testing audience, add intended test users; public release requires publishing the OAuth app and any verification Google requires.
 2. Create an OAuth client: **Web application**, name **Coscina Web**. JavaScript origins: `https://coscina.vercel.app` and `https://coscina-lallupandey1997-9877s-projects.vercel.app`. Authorised redirect URI: **`https://irmdooodbgtlvuwbypir.supabase.co/auth/v1/callback`**.
@@ -32,7 +32,7 @@ Once the support contact is authorised (roughly two minutes if no further Google
 4. Supabase → URL Configuration: both production callbacks plus `http://localhost:3000/auth/callback` and `http://127.0.0.1:3000/auth/callback` are already saved and verified. Configure email templates for PKCE callbacks if customising them; `/auth/confirm` also supports email token hashes.
 5. Complete one real Google sign-in and sign-out, then verify a saved recipe persists after reload. Supabase's built-in email delivery has free-tier restrictions; custom SMTP and its delivery limits should be assessed before inviting a broad audience.
 
-No real account signup or Google consent was fabricated during testing. Authenticated user-owned save and Google end-to-end sign-in remain externally unverified until a real session is available.
+Google sign-in and sign-out were verified with a real account. Authenticated user-owned recipe saving has not yet been verified end-to-end.
 
 ## Model extraction
 

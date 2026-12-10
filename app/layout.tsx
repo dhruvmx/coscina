@@ -3,6 +3,7 @@ import "./globals.css";
 import { Motion } from "@/components/motion";
 import { site } from "@/data/site";
 export const metadata: Metadata = {
+  verification: { google: "SXrK5rlLZBFRUnPZzIC6o-j5Y9_wLouhZYWQeclsWyk" },
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL || "https://coscina.vercel.app",
   ),
