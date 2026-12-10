@@ -1,0 +1,62 @@
+[
+  {
+    "path": "/",
+    "width": 1440,
+    "violations": []
+  },
+  {
+    "path": "/terms",
+    "width": 1440,
+    "violations": []
+  },
+  {
+    "path": "/privacy",
+    "width": 1440,
+    "violations": []
+  },
+  {
+    "path": "/bot-info",
+    "width": 1440,
+    "violations": []
+  },
+  {
+    "path": "/docs",
+    "width": 1440,
+    "violations": []
+  },
+  {
+    "path": "/sign-in",
+    "width": 1440,
+    "violations": []
+  },
+  {
+    "path": "/",
+    "width": 390,
+    "violations": []
+  },
+  {
+    "path": "/terms",
+    "width": 390,
+    "violations": []
+  },
+  {
+    "path": "/privacy",
+    "width": 390,
+    "violations": []
+  },
+  {
+    "path": "/bot-info",
+    "width": 390,
+    "violations": []
+  },
+  {
+    "path": "/docs",
+    "width": 390,
+    "violations": []
+  },
+  {
+    "path": "/sign-in",
+    "width": 390,
+    "violations": []
+  }
+]
