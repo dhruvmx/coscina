@@ -18,7 +18,10 @@ export async function validateTarget(input: string) {
     url.password
   )
     throw Error("Only public HTTPS URLs on port 443 are supported.");
-  const host = url.hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  const host = url.hostname
+    .replace(/\.$/, "")
+    .replace(/^\[|\]$/g, "")
+    .toLowerCase();
   if (
     host === "localhost" ||
     host.endsWith(".localhost") ||
@@ -44,7 +47,10 @@ export async function validateTarget(input: string) {
   const addresses = await lookup(host, { all: true });
   if (!addresses.length || addresses.some((a) => !publicIP(a.address)))
     throw Error("Target resolves to a restricted network.");
-  return { url, address: addresses[0] };
+  return {
+    url,
+    address: addresses.find((a) => a.family === 4) ?? addresses[0],
+  };
 }
 // DNS is validated once and pinned to the socket. Redirects are never followed.
 export async function safeFetch(input: string, maxBytes = 2_000_000) {
@@ -56,6 +62,7 @@ export async function safeFetch(input: string, maxBytes = 2_000_000) {
         {
           method: "GET",
           agent: false,
+          family: address.family,
           headers: {
             "User-Agent": `Coscina/1.0 (+${process.env.NEXT_PUBLIC_SITE_URL || "https://coscina.vercel.app"}/bot-info)`,
             Accept: "text/html,text/plain,application/xhtml+xml",

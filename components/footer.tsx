@@ -2,9 +2,9 @@ import Link from "next/link";
 export function Footer() {
   return (
     <footer className="footer">
-      <span>Considered extraction.</span>
+      <span>Coscina</span>
       <nav aria-label="Legal">
-        <Link href="/terms">Terms</Link>
+        <Link href="/docs">Docs</Link><Link href="/terms">Terms</Link>
         <Link href="/privacy">Privacy</Link>
         <Link href="/bot-info">Bot &amp; opt-out</Link>
       </nav>

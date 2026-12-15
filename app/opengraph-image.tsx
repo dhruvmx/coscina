@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-export const alt = "Coscina | The web. Distilled.";
+export const alt = "Coscina | Turn web pages into data.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export default function Image() {
@@ -34,24 +34,24 @@ export default function Image() {
       </div>
       <div
         style={{
-          fontSize: 100,
+          fontSize: 82,
           lineHeight: 1.1,
           letterSpacing: -4,
           marginTop: 95,
           display: "flex",
         }}
       >
-        The web. Distilled.
+        Turn web pages into data.
       </div>
       <div
         style={{
           fontSize: 26,
-          color: "#a3a6ae",
+          color: "#a9d9ff",
           marginTop: 24,
           display: "flex",
         }}
       >
-        Keep the signal. Leave the noise.
+        Choose your fields. Keep the rows.
       </div>
       <div
         style={{

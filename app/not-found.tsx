@@ -13,7 +13,7 @@ export default function NotFound() {
           4<span>0</span>4
         </div>
         <div className="notfound-copy">
-          <span className="section-kicker">Source not found</span>
+
           <h1>
             All noise.
             <br />
@@ -25,7 +25,7 @@ export default function NotFound() {
             Let’s get back to the useful parts.
           </p>
           <Link className="primary" href="/">
-            Open the workbench <span>↗</span>
+            Back home <span>↗</span>
           </Link>
         </div>
       </main>

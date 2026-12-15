@@ -34,7 +34,13 @@ export async function POST(req: Request) {
       { status: 503 },
     );
   try {
-    const parsed = requestSchema.safeParse(await limitedJSON(req));
+    const raw = await limitedJSON(req);
+    const archive =
+      raw &&
+      typeof raw === "object" &&
+      "archive" in raw &&
+      raw.archive === true;
+    const parsed = requestSchema.safeParse(raw);
     if (!parsed.success)
       return NextResponse.json(
         {
@@ -96,7 +102,7 @@ export async function POST(req: Request) {
       mode = "model";
     } else data = parsePage(response.body, input.fields, input.url);
     if (input.redact) data = redactDeep(data);
-    return NextResponse.json({
+    const result = {
       data,
       markdown: markdown(data),
       metadata: {
@@ -115,7 +121,33 @@ export async function POST(req: Request) {
         ],
         timestamp: new Date().toISOString(),
       },
-    });
+    };
+    if (Buffer.byteLength(JSON.stringify(result)) > 3800000)
+      throw Error("Output too large. Request fewer fields.");
+    if (archive) {
+      const { data: run, error } = await auth
+        .from("extraction_runs")
+        .insert({
+          source: input.url,
+          config: input,
+          output: result,
+          records: data.length,
+        })
+        .select("id,source,records,created_at")
+        .single();
+      return NextResponse.json({
+        ...result,
+        run,
+        warning: error
+          ? error.code === "P0001"
+            ? "History is full. Remove an old run to save more."
+            : error.code === "23514"
+              ? "Over the 500 KB history limit. Download the output instead."
+              : "Could not save this run. Download your result now."
+          : null,
+      });
+    }
+    return NextResponse.json(result);
   } catch (e) {
     const message = e instanceof Error ? e.message : "Extraction failed.";
     return NextResponse.json(

@@ -13,7 +13,7 @@ export function parsePage(html: string, fields: Field[], source: string) {
       if (o["@graph"]) collect(o["@graph"]);
       if (o.itemListElement) collect(o.itemListElement);
       if (o.item) collect(o.item);
-      if (o.name || o.headline) objects.push(o);
+      if ((o.name || o.headline) && !o.item) objects.push(o);
     }
   };
   $('script[type="application/ld+json"]').each((_, el) => {
@@ -24,36 +24,111 @@ export function parsePage(html: string, fields: Field[], source: string) {
     }
   });
   $("script,style,nav,footer,header,noscript,iframe,form").remove();
-  const containers = $(
-    'article,[itemtype*="Product"],.product,.job,.paper',
+  const cards = $(
+    'article,[itemtype*="Product"],.product,.job,.paper,.product_pod,.result,.listing,.quote',
   ).toArray();
-  const sources: Record<string, unknown>[] = objects.length
-    ? objects
-    : containers.length
-      ? containers.map((el) => ({
-          __text: $(el).text().trim(),
-          name: $(el).find('h1,h2,h3,[itemprop="name"]').first().text().trim(),
-          url: $(el).find("a").first().attr("href"),
-        }))
-      : [
-          {
-            name: $("h1").first().text() || $("title").text(),
-            description:
-              $('meta[name="description"]').attr("content") ||
-              $("main,body")
+  const table = $("table").first();
+  const headings = table
+    .find("tr")
+    .first()
+    .find("th")
+    .toArray()
+    .map((el) =>
+      $(el)
+        .text()
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_|_$/g, ""),
+    );
+  const containers = cards.length
+    ? cards
+    : headings.length
+      ? table
+          .find("tr")
+          .toArray()
+          .filter((el) => $(el).children("td").length > 0)
+      : [];
+  const items = objects.filter(
+    (o) =>
+      ![
+        "WebSite",
+        "Organization",
+        "BreadcrumbList",
+        "ListItem",
+        "Person",
+        "WebPage",
+      ].includes(String(o["@type"])),
+  );
+  const useful = items.length ? items : containers.length ? [] : objects;
+  const sources: Record<string, unknown>[] =
+    useful.length && !fields.some((f) => f.selector)
+      ? useful
+      : containers.length
+        ? containers.slice(0, 50).map((el) => ({
+            __text: $(el).text().trim(),
+            name:
+              $(el).find("h3 a[title]").first().attr("title") ||
+              $(el)
+                .find('h1,h2,h3,[itemprop="name"],.title,.text')
                 .first()
                 .text()
+                .trim(),
+            price:
+              $(el).find('[itemprop="price"]').first().attr("content") ||
+              $(el)
+                .find('.price,.price_color,[itemprop="price"]')
+                .first()
+                .text()
+                .trim(),
+            description:
+              $(el)
+                .find(".description,p:not(.price,.price_color,.availability)")
+                .first()
+                .text()
+                .trim() || undefined,
+            author: $(el).find('.author,[rel="author"]').first().text().trim(),
+            datePublished:
+              $(el).find("time").attr("datetime") ||
+              $(el).find("time").first().text().trim(),
+            hiringOrganization: $(el).find(".company").first().text().trim(),
+            jobLocation: $(el).find(".location").first().text().trim(),
+            url: $(el).find("a").first().attr("href") || source,
+            ...(!cards.length
+              ? Object.fromEntries(
+                  $(el)
+                    .children("td")
+                    .toArray()
+                    .map((cell, i) => [headings[i], $(cell).text().trim()]),
+                )
+              : {}),
+          }))
+        : [
+            {
+              name: $("h1").first().text() || $("title").text(),
+              description:
+                $('meta[name="description"]').attr("content") ||
+                ($("main").length ? $("main") : $("body"))
+                  .first()
+                  .text()
+                  .replace(/\s+/g, " ")
+                  .trim()
+                  .slice(0, 12000),
+              url: source,
+              text: ($("main").length ? $("main") : $("body"))
+                .text()
                 .replace(/\s+/g, " ")
-                .trim()
-                .slice(0, 12000),
-            url: source,
-          },
-        ];
+                .trim(),
+              author: $('meta[name="author"]').attr("content"),
+            },
+          ];
   const aliases: Record<string, string[]> = {
     title: ["name", "headline"],
     name: ["name", "headline"],
     price: ["price"],
-    description: ["description", "__text"],
+    description: ["description"],
+    text: ["__text", "description"],
+    link: ["url", "@id"],
     company: ["hiringOrganization"],
     authors: ["author"],
     author: ["author"],
@@ -67,20 +142,25 @@ export function parsePage(html: string, fields: Field[], source: string) {
         let v: unknown = null;
         if (f.selector) {
           try {
+            const match = (
+              containers[index]
+                ? $(containers[index]).find(f.selector)
+                : $(f.selector)
+            ).first();
             v =
-              $(containers[index] || "body")
-                .find(f.selector)
-                .first()
-                .text()
-                .trim() ||
-              $(f.selector).first().text().trim() ||
+              (["url", "link"].includes(f.name) ? match.attr("href") : null) ||
+              match.attr("content") ||
+              match.text().trim() ||
               null;
           } catch {
             throw Error("One of the CSS selectors is invalid.");
           }
         } else {
-          for (const k of [f.name, ...(aliases[f.name] || [])])
-            if (obj[k] !== undefined) {
+          for (const k of [
+            f.name,
+            ...(Object.hasOwn(aliases, f.name) ? aliases[f.name] : []),
+          ])
+            if (Object.hasOwn(obj, k) && obj[k] !== undefined) {
               v = obj[k];
               break;
             }
@@ -91,18 +171,26 @@ export function parsePage(html: string, fields: Field[], source: string) {
             if (offer && typeof offer === "object")
               v = (offer as Record<string, unknown>).price ?? null;
           }
-          if (f.name === "url" && typeof v === "string") {
-            try {
-              v = new URL(v, source).href;
-            } catch {
-              v = null;
-            }
-          }
-          if (v && typeof v === "object") v = JSON.stringify(v);
         }
+        if (["url", "link"].includes(f.name) && typeof v === "string") {
+          try {
+            const link = new URL(v, source);
+            v = ["https:", "http:"].includes(link.protocol) ? link.href : null;
+          } catch {
+            v = null;
+          }
+        }
+        if (v && typeof v === "object") v = JSON.stringify(v);
         if (v === null || v === undefined || v === "") return [f.name, null];
         if (f.type === "number") {
-          const n = Number(v);
+          const n =
+            typeof v === "string"
+              ? Number(
+                  v
+                    .replace(/^[^\d+.-]+(?=\d)/, "")
+                    .replace(/,(?=\d{3}(?:\D|$))/g, ""),
+                )
+              : Number(v);
           return [f.name, Number.isFinite(n) ? n : null];
         }
         if (f.type === "boolean")

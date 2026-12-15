@@ -18,7 +18,11 @@ export function Motion() {
       if (tick) gsap.ticker.remove(tick);
       lenis?.destroy();
       setScrollEngine(null);
-      if (!media.matches) {
+      if (
+        !media.matches &&
+        pathname === "/" &&
+        matchMedia("(pointer:fine)").matches
+      ) {
         lenis = new Lenis({
           duration: 1.05,
           smoothWheel: true,
@@ -39,7 +43,7 @@ export function Motion() {
       lenis?.destroy();
       setScrollEngine(null);
     };
-  }, []);
+  }, [pathname]);
   useEffect(() => {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const ctx = gsap.context(() => {
@@ -80,12 +84,12 @@ export function Motion() {
             clearProps: "transform,opacity",
           });
         if (
-          document.querySelector(".document-page,.auth-card,.notfound-layout")
+          document.querySelector(".document-page,.access-box,.notfound-layout")
         )
-          gsap.from(".document-page,.auth-card,.notfound-layout", {
+          gsap.from(".document-page,.access-box,.notfound-layout", {
             y: 24,
-            opacity: 0,
-            duration: 0.65,
+            opacity: 0.72,
+            duration: 0.45,
             ease: "power3.out",
             clearProps: "all",
           });
@@ -116,14 +120,29 @@ export function Motion() {
       )
         return;
       const url = new URL(anchor.href, location.href);
-      if (url.origin !== location.origin || url.pathname === location.pathname)
+      if (
+        url.pathname.startsWith("/dashboard") ||
+        url.origin !== location.origin ||
+        url.pathname === location.pathname
+      )
         return;
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       event.preventDefault();
       if (navigating.current) return;
       navigating.current = true;
-      router.prefetch(url.pathname);
-      gsap.fromTo(".curtain-aperture i", { x: -45, scaleX: .2 }, { x: 0, scaleX: 1, duration: .45, stagger: .055, ease: "power3.inOut", overwrite: true });
+      router.prefetch(url.pathname + url.search);
+      gsap.fromTo(
+        ".curtain-aperture i",
+        { x: -45, scaleX: 0.2 },
+        {
+          x: 0,
+          scaleX: 1,
+          duration: 0.45,
+          stagger: 0.055,
+          ease: "power3.inOut",
+          overwrite: true,
+        },
+      );
       gsap.fromTo(
         curtain.current,
         { scaleY: 0, transformOrigin: "50% 100%" },
@@ -142,7 +161,13 @@ export function Motion() {
   }, [router]);
   return (
     <div className="route-curtain" ref={curtain} aria-hidden="true">
-      <div className="curtain-aperture"><small>SOURCE → STRUCTURE</small><i /><i /><i /><b>{'{ }'}</b></div>
+      <div className="curtain-aperture">
+        <small>SOURCE → STRUCTURE</small>
+        <i />
+        <i />
+        <i />
+        <b>{"{ }"}</b>
+      </div>
       <span>
         coscina
         <span className="curtain-dot" />

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./pages.css";
 import { Motion } from "@/components/motion";
 import { site } from "@/data/site";
 export const metadata: Metadata = {
@@ -8,15 +9,15 @@ export const metadata: Metadata = {
     process.env.NEXT_PUBLIC_SITE_URL || "https://coscina.vercel.app",
   ),
   title: {
-    default: "Coscina | The web. Distilled.",
+    default: "Coscina | Web data extraction",
     template: "%s · Coscina",
   },
   description: site.description,
   alternates: { canonical: "./" },
   twitter: { card: "summary_large_image" },
   openGraph: {
-    title: "Coscina | The web. Distilled.",
-    description: "Describe what matters. Extract the structure.",
+    title: "Coscina | Web data extraction",
+    description: "Extract public web pages into JSON, CSV and Markdown.",
     images: ["/opengraph-image"],
     type: "website",
     siteName: "Coscina",

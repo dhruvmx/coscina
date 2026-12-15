@@ -1,0 +1,2 @@
+# Coscina
+Web app for researchers, developers and operators turning public HTML into rows they can reuse. Next.js App Router, Supabase Auth and Postgres, Vercel. Visitors can inspect a bundled example. Account holders use a live HTTPS source, define typed fields, check access, run, inspect and export. Save a recipe to repeat work or choose to keep output in a private archive. Never imply permission or accuracy. Provide keyboard navigation, mobile layouts, readable contrast, reduced motion and visible recovery paths.

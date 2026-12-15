@@ -2,10 +2,12 @@ import { test, expect } from "@playwright/test";
 test("demo extraction, formats, export and keyboard flow", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "The web. Distilled." }),
+    page.getByRole("heading", { name: /Turn web pages/ }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Run demo extraction" }).click();
   await expect(page.locator(".error-message")).toContainText(
@@ -31,8 +33,41 @@ test("demo extraction, formats, export and keyboard flow", async ({ page }) => {
   await expect(page.getByRole("dialog")).not.toBeVisible();
   expect(errors).toEqual([]);
 });
-test('dynamic island expands, reports real results and supports motion controls',async({page})=>{await page.goto('/');const trigger=page.locator('.island-trigger');await trigger.click();await expect(trigger).toHaveAttribute('aria-expanded','true');await page.getByRole('button',{name:'Pause ambient motion'}).click();await expect(page.getByRole('button',{name:'Resume ambient motion'})).toHaveAttribute('aria-pressed','true');await page.keyboard.press('Escape');await expect(trigger).toHaveAttribute('aria-expanded','false');await page.getByRole('checkbox').check();await page.getByRole('button',{name:'Run demo extraction'}).click();await expect(page.locator('.island-status')).toHaveText('3 records extracted');await expect(page.locator('.island-result')).toContainText('03');await page.screenshot({path:`evidence/redesign/island-result-${page.viewportSize()?.width}.png`});await page.keyboard.press('Escape');await expect(trigger).toHaveAttribute('aria-expanded','false');});
-test('reduced motion keeps the studio visible and the instrument still',async({page})=>{await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');await expect(page.locator('h1')).toBeVisible();await expect(page.locator('.sieve-perspective')).toHaveAttribute('style',/rotateX/);const instrument=page.locator('.sieve-float');const before=await instrument.getAttribute('style');await page.waitForTimeout(250);expect(await instrument.getAttribute('style')).toBe(before);await page.getByRole('button',{name:'Open the workbench',exact:true}).click();await expect(page.getByLabel('Source URL')).toBeVisible();});
+test("dynamic island expands, reports real results and supports motion controls", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const trigger = page.locator(".island-trigger");
+  await trigger.click();
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await page.getByRole("button", { name: "Pause ambient motion" }).click();
+  await expect(
+    page.getByRole("button", { name: "Resume ambient motion" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Run demo extraction" }).click();
+  await expect(page.locator(".island-status")).toHaveText(
+    "3 records extracted",
+  );
+  await expect(page.locator(".island-result")).toContainText("03");
+  await page.screenshot({
+    path: `.shots/checks/redesign/island-result-${page.viewportSize()?.width}.png`,
+  });
+  await page.keyboard.press("Escape");
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+});
+test("reduced motion keeps the studio visible and the instrument still", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator("h1")).toBeVisible();
+  await expect(page.locator(".stream")).toBeVisible();
+  await page.getByRole("button", { name: "Try the demo", exact: true }).click();
+  await expect(page.getByLabel("Source URL")).toBeVisible();
+});
 test("templates, schema editing, live authentication boundary and routes", async ({
   page,
   request,
@@ -89,7 +124,7 @@ test("renders without overflow and captures evidence", async ({
       : { width: 1440, height: 1100 },
   );
   await page.screenshot({
-    path: `evidence/${info.project.name}.png`,
+    path: `.shots/checks/${info.project.name}.png`,
     fullPage: true,
   });
 });

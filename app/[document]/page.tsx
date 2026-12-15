@@ -54,11 +54,11 @@ const documents = {
       ],
       [
         "2. Data we process",
-        "Supabase Auth stores account email, identity identifiers, authentication events and hashed credentials for password accounts. Google sign-in, when enabled, shares the identity information authorised on its consent screen, typically email, name and profile image; we do not request Gmail or Drive access. Saved recipes contain the URL, extraction instructions, schema, template, redaction preference and account identifier. The operator can access records for support and abuse handling.",
+        "Username accounts use a generated internal address and a hashed single-use recovery code. The account service uses a keyed hash of the network address to limit registration and recovery attempts. Counters expire after one hour and are removed on subsequent requests. Supabase Auth stores account email, identity identifiers, authentication events and hashed credentials for password accounts. Google sign-in, when enabled, shares the identity information authorised on its consent screen, typically email, name and profile image; we do not request Gmail or Drive access. Saved recipes contain the URL, extraction instructions, schema, template, redaction preference and account identifier. The operator can access records for support and abuse handling.",
       ],
       [
         "3. Extraction content and local state",
-        "The demo uses bundled fixtures and makes no target-site requests. Live extraction processes the requested public page in memory. Results remain in the active browser tab unless you copy or download them; we do not automatically save extracted content in the database. URLs and prompts can themselves contain personal information. Avoid putting credentials, sensitive records or personal information into them. Pattern redaction is optional, enabled by default and incomplete; it is not anonymisation or a guarantee that all identifiers will be removed.",
+        "The demo uses bundled fixtures and makes no target-site requests. Live extraction processes the requested public page in memory. Results stay in the tab unless you export them or enable Save to history. History stores up to 50 runs per account, including settings, source URL, output and timing, until you delete them or remove the account. URLs and prompts can themselves contain personal information. Avoid putting credentials, sensitive records or personal information into them. Pattern redaction is optional, enabled by default and incomplete; it is not anonymisation or a guarantee that all identifiers will be removed.",
       ],
       [
         "4. Purposes and legal bases",
@@ -78,7 +78,7 @@ const documents = {
       ],
       [
         "8. Cookies, children and updates",
-        "Essential authentication cookies and browser storage maintain and refresh your session; signing out clears the active session. This release uses no optional advertising cookies. The service is intended for adults, not children. If we learn that child data was collected unlawfully, we will take appropriate deletion steps. This policy is dated 9 December 2026 and will be updated when processing materially changes.",
+        "Essential authentication cookies and browser storage maintain and refresh your session; signing out clears the active session. This release uses no optional advertising cookies. The service is intended for adults, not children. If we learn that child data was collected unlawfully, we will take appropriate deletion steps. This policy is dated 15 December 2026 and will be updated when processing materially changes.",
       ],
     ],
   },
@@ -116,15 +116,15 @@ const documents = {
     sections: [
       [
         "1. Run the demo",
-        "Choose a template in the workbench, review the output fields, confirm the access attestation and select Run demo extraction. It parses bundled HTML with the same structured parser used for live pages. Changing a URL in demo mode does not make a network request. Product and job records are fictional fixtures; research metadata is attributed to its source.",
+        "Choose a template in the workbench, review the output fields, confirm the access attestation and select Run demo extraction. It parses bundled HTML with the same structured parser used for live pages. The source is fixed in demo mode. Product and job records are fictional fixtures; research metadata is attributed to its source.",
       ],
       [
         "2. Configure the schema",
-        "Visual fields support string, number and boolean types. Use the JSON editor for an object schema with properties; each property may include x-selector for an optional CSS selector. Missing values are null rather than invented. The parser prioritises JSON-LD, then repeated semantic HTML containers, then page metadata. Structured mode follows the schema, not arbitrary natural-language instructions.",
+        "Suggest fields recognises common names like price, title and URL in your description. Review the suggested fields before running. A CSS selector such as .price reads the first matching text in each item. Visual fields support string, number and boolean types. Use the JSON editor for an object schema with properties; each property may include x-selector for an optional CSS selector. Missing values are null rather than invented. The parser prioritises JSON-LD, then repeated semantic HTML containers, then page metadata. Structured mode follows the schema, not arbitrary natural-language instructions.",
       ],
       [
         "3. Extract a public page",
-        "Sign in, choose Use a live URL and enter the final public HTTPS address. Your account is limited to 50 usage reservations per UTC day and one request per domain at a time. robots and target requests each reserve capacity. Crawl-delay above 10 seconds, redirects, non-HTML pages, blocked domains and access challenges are refused. Pages requiring JavaScript rendering are not supported in this release.",
+        "Create a username and password, save your one-time recovery code somewhere private and open the workspace. Choose Use sample URL to try our live catalog or enter the final public HTTPS address. Your account is limited to 50 usage reservations per UTC day and one request per domain at a time. robots and target requests each reserve capacity. Crawl-delay above 10 seconds, redirects, non-HTML pages, blocked domains and access challenges are refused. Pages requiring JavaScript rendering are not supported in this release.",
       ],
       [
         "4. Model-assisted extraction",
@@ -140,7 +140,7 @@ const documents = {
       ],
       [
         "7. Saved recipes and account privacy",
-        "Saving stores the URL, prompt, schema, template and redaction preference, not the extraction result. Open Saved recipes in the dashboard to restore one. A restored recipe requires a fresh access attestation. Sign out using the account control in the header. Contact the operator for data deletion or account support.",
+        "Save recipe stores the URL, description, schema, template and redaction preference. Use Recipes to restore a configuration. Enable Save to history before running to keep a result (50 runs, 500 KB per run). Open History to review, export or delete it. A restored recipe requires a fresh access attestation. Sign out using the account control in the header. Contact the operator for data deletion or account support.",
       ],
     ],
   },
@@ -157,11 +157,11 @@ export async function generateMetadata({
   const { document } = await params;
   return {
     title:
-      document in documents
+      Object.hasOwn(documents,document)
         ? documents[document as keyof typeof documents].title
         : "Not found",
     description:
-      document in documents
+      Object.hasOwn(documents,document)
         ? documents[document as keyof typeof documents].lede
         : "This source could not be found.",
     alternates: { canonical: "/" + document },
@@ -173,28 +173,28 @@ export default async function Document({
   params: Promise<{ document: string }>;
 }) {
   const { document } = await params;
-  if (!(document in documents)) notFound();
+  if (!(Object.hasOwn(documents,document))) notFound();
   const doc = documents[document as keyof typeof documents];
   const contact = process.env.CONTACT_EMAIL;
   return (
     <div className="auth-page">
       <header className="simple-header">
         <Brand />
-        <Link href="/">Open the workbench ↗</Link>
+        <Link href="/dashboard">Workspace ↗</Link>
       </header>
       <main id="main" className="document-page">
-        <div className="eyebrow">{doc.label}</div>
+
         <h1>{doc.title}</h1>
         <p className="lede">{doc.lede}</p>
         {document !== "docs" && (
           <p className="notice">
-            Effective 9 December 2026 · Production-structured launch draft. The
+            Effective 15 December 2026 · Production-structured launch draft. The
             operator must finalise its legal identity and obtain
             jurisdiction-specific review before commercial launch.
           </p>
         )}
         {document === "docs" && <section className="worked-example">
-          <span className="section-kicker">A record from the bundled demo</span>
+
           <h2>One source. Explicit fields.</h2>
           <div className="worked-pair">
             <div><span>Source HTML · first catalog record</span><pre>{'<script type="application/ld+json">\n' + JSON.stringify([demoProduct], null, 2) + '\n</script>'}</pre></div>
@@ -265,7 +265,7 @@ export default async function Document({
             </pre>
             <p>
               <Link className="primary document-cta" href="/#workbench">
-                Open extraction studio ↗
+                Try the demo ↗
               </Link>{" "}
               <Link className="document-policy" href="/bot-info">Publisher policy</Link>
             </p>

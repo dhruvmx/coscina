@@ -5,7 +5,6 @@ import {
   ArrowUpRight,
   Check,
   ChevronDown,
-  Command,
   FolderOpen,
   Pause,
   Play,
@@ -59,11 +58,11 @@ export function DynamicIsland({
       const y = window.scrollY;
       const delta = y - last;
       if (Math.abs(delta) < 2) return;
-      const next = y > 240 && delta > 0 && !expanded;
+      const next = innerWidth > 700 && y > 240 && delta > 0 && !expanded;
       if (next !== away) {
         away = next;
         gsap.to(anchor, {
-          y: next ? -110 : 0,
+          y: next ? (innerWidth <= 700 ? 110 : -110) : 0,
           autoAlpha: next ? 0 : 1,
           duration: reduced.matches ? 0 : 0.32,
           ease: "power3.out",
@@ -88,8 +87,23 @@ export function DynamicIsland({
     let pageTween: gsap.core.Tween | undefined;
     if (previous && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const main = el.parentElement?.parentElement?.querySelector("main");
-      if (main && innerWidth <= 650 && scrollY < 240 && previous.height !== next.height) {
-        pageTween = gsap.fromTo(main, { y: previous.height - next.height }, { y: 0, duration: .65, ease: "power3.out", overwrite: true, clearProps: "transform" });
+      if (
+        main &&
+        innerWidth <= 650 &&
+        scrollY < 240 &&
+        previous.height !== next.height
+      ) {
+        pageTween = gsap.fromTo(
+          main,
+          { y: previous.height - next.height },
+          {
+            y: 0,
+            duration: 0.65,
+            ease: "power3.out",
+            overwrite: true,
+            clearProps: "transform",
+          },
+        );
       }
       gsap.fromTo(
         el,
@@ -184,7 +198,7 @@ export function DynamicIsland({
             {status}
           </span>
           <span className="island-end">
-            {expanded ? <X size={14} /> : <Command size={13} />}
+            {expanded ? <X size={14} /> : <ChevronDown size={15} />}
           </span>
         </button>
         {expanded && (
@@ -202,7 +216,7 @@ export function DynamicIsland({
             {busy ? (
               <div className="island-working">
                 <span />
-                <p>Reading the source. Keeping the signal.</p>
+                <p>Reading the source…</p>
               </div>
             ) : (
               <>

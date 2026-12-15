@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./pages.css";
 import NotFound from "./not-found";
 import { Motion } from "@/components/motion";
 import { site } from "@/data/site";

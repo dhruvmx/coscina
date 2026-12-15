@@ -15,3 +15,10 @@ PII redaction covers common email, formatted phone and SSN patterns recursively.
 No model credentials, Google client secrets, service-role keys or .env files belong in Git. The Supabase publishable key is public by design; RLS is the protection. Report a vulnerability via the operator address on `/bot-info`; do not publicly disclose secrets or extracted personal information.
 
 The lockfile overrides transitive `css-what` to **8.1.0**, which patches the selector parsing/serialization advisories updated on 10 December 2026 (including GHSA-2xp8-p559-r942 and GHSA-4x64-245j-54h4). Compatibility was verified with the parser tests, production build and browser demo. Keep this override until Cheerio's dependency ranges include the patched parser. Node 24 is the verified runtime, including synchronous ESM interoperability used by the older selector consumer.
+
+
+## Username access and private history
+
+Supabase Auth verifies passwords and issues sessions. The account service maps each lowercase username to a non-deliverable address under accounts.coscina.invalid. This cannot assert ownership of a real email. The server authenticates to the Edge Function via an independent random secret. Supabase service credentials stay in function runtime. Recovery requires a random 128-bit UUID (122 random bits) whose digest is replaced conditionally on use. The service limits registration and recovery per hour using a keyed digest of Vercel's client IP. The platform should be monitored for abuse.
+
+Workspace accounts and limit counters intentionally have no client policies. Only the service role can use them. Run snapshots have owner-only RLS, a byte limit and a serialized per-owner storage limit. No result is saved unless requested. A stored snapshot is user data, not a trusted compliance record. Changing a password does not immediately invalidate already issued access JWTs. No email or password is logged by the application.
