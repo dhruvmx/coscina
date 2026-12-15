@@ -6,7 +6,10 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/compliance/network", () => ({ safeFetch: mocks.fetch }));
 vi.mock("@/lib/auth/server", () => ({
-  serverAuth: async () => ({ auth: { getUser: mocks.auth }, rpc: mocks.rpc }),
+  currentUser: mocks.auth,
+}));
+vi.mock("@/lib/workspace", () => ({
+  reserve: mocks.rpc,
 }));
 import { POST } from "@/app/api/extract/route";
 const input = {
@@ -21,8 +24,8 @@ beforeEach(() => {
   vi.stubEnv("LIVE_EXTRACTION_ENABLED", "true");
   vi.stubEnv("CONTACT_EMAIL", "contact@example.test");
   vi.stubEnv("OPENAI_API_KEY", "");
-  mocks.auth.mockResolvedValue({ data: { user: { id: "test-user" } } });
-  mocks.rpc.mockResolvedValue({ data: true, error: null });
+  mocks.auth.mockResolvedValue({ id: "test-user" });
+  mocks.rpc.mockResolvedValue(true);
   mocks.fetch.mockReset();
 });
 afterEach(() => vi.unstubAllEnvs());
@@ -58,7 +61,7 @@ it("fails closed when robots is unavailable", async () => {
   expect(mocks.fetch).toHaveBeenCalledTimes(1);
 });
 it("never requests a source without a valid session", async () => {
-  mocks.auth.mockResolvedValue({ data: { user: null } });
+  mocks.auth.mockResolvedValue(null);
   const r = await POST(
     new Request("https://app.test/api/extract", {
       method: "POST",
@@ -69,7 +72,7 @@ it("never requests a source without a valid session", async () => {
   expect(mocks.fetch).not.toHaveBeenCalled();
 });
 it("does not fetch after an exhausted quota", async () => {
-  mocks.rpc.mockResolvedValue({ data: false, error: null });
+  mocks.rpc.mockResolvedValue(false);
   const r = await POST(
     new Request("https://app.test/api/extract", {
       method: "POST",

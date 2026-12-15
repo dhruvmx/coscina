@@ -1,4 +1,4 @@
-import { serverAuth } from "@/lib/auth/server";
+import { currentUser } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import { Access } from "./access";
 export default async function SignIn({
@@ -6,7 +6,6 @@ export default async function SignIn({
 }: {
   searchParams: Promise<{ create?: string }>;
 }) {
-  const auth = await serverAuth();
-  if ((await auth?.auth.getUser())?.data.user) redirect("/dashboard");
+  if (await currentUser()) redirect("/dashboard");
   return <Access initial={(await searchParams).create ? "create" : "login"} />;
 }

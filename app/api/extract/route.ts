@@ -1,7 +1,8 @@
 import { limitedJSON } from "@/lib/http";
 import { NextResponse } from "next/server";
 import { requestSchema } from "@/lib/schema";
-import { serverAuth } from "@/lib/auth/server";
+import { reserve, archiveRun } from "@/lib/workspace";
+import { currentUser } from "@/lib/auth/server";
 import { safeFetch } from "@/lib/compliance/network";
 import { robotsPolicy } from "@/lib/compliance/robots";
 import { assertPublicPage } from "@/lib/compliance/policy";
@@ -15,9 +16,8 @@ export async function POST(req: Request) {
   const start = performance.now();
   if (Number(req.headers.get("content-length") || 0) > 16000)
     return NextResponse.json({ error: "Request too large." }, { status: 413 });
-  const auth = await serverAuth();
-  const user = await auth?.auth.getUser();
-  if (!auth || !user?.data.user)
+  const user = await currentUser();
+  if (!user)
     return NextResponse.json(
       { error: "Sign in to extract from a live URL." },
       { status: 401 },
@@ -51,16 +51,11 @@ export async function POST(req: Request) {
       );
     const input = parsed.data;
     const url = new URL(input.url);
-    const reserve = async (delay: number) => {
-      const { data, error } = await auth.rpc("reserve_extraction", {
-        target_host: url.hostname,
-        delay_seconds: delay,
-      });
-      if (error) throw Error("Usage service unavailable. Please try later.");
-      if (!data)
+    const checkQuota = async (delay: number) => {
+      if (!(await reserve(user.id, url.hostname, delay)))
         throw Error("Rate limit or daily quota reached. Wait before retrying.");
     };
-    await reserve(2);
+    await checkQuota(2);
     const robots = await safeFetch(new URL("/robots.txt", url).href, 512000);
     if (robots.status !== 404 && (robots.status < 200 || robots.status >= 300))
       throw Error(
@@ -78,7 +73,7 @@ export async function POST(req: Request) {
         "Publisher requests a crawl delay above this synchronous workbench limit.",
       );
     await new Promise((r) => setTimeout(r, policy.delaySeconds * 1000));
-    await reserve(policy.delaySeconds);
+    await checkQuota(policy.delaySeconds);
     const response = await safeFetch(input.url);
     if (response.status >= 300 && response.status < 400)
       throw Error(
@@ -124,30 +119,8 @@ export async function POST(req: Request) {
     };
     if (Buffer.byteLength(JSON.stringify(result)) > 3800000)
       throw Error("Output too large. Request fewer fields.");
-    if (archive) {
-      const { data: run, error } = await auth
-        .from("extraction_runs")
-        .insert({
-          source: input.url,
-          config: input,
-          output: result,
-          records: data.length,
-        })
-        .select("id,source,records,created_at")
-        .single();
-      return NextResponse.json({
-        ...result,
-        run,
-        warning: error
-          ? error.code === "P0001"
-            ? "History is full. Remove an old run to save more."
-            : error.code === "23514"
-              ? "Over the 500 KB history limit. Download the output instead."
-              : "Could not save this run. Download your result now."
-          : null,
-      });
-    }
-    return NextResponse.json(result);
+    const history = archive ? await archiveRun(user.id, input, result) : {};
+    return NextResponse.json({ ...result, ...history });
   } catch (e) {
     const message = e instanceof Error ? e.message : "Extraction failed.";
     return NextResponse.json(

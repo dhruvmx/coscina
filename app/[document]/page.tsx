@@ -54,7 +54,7 @@ const documents = {
       ],
       [
         "2. Data we process",
-        "Username accounts use a generated internal address and a hashed single-use recovery code. The account service uses a keyed hash of the network address to limit registration and recovery attempts. Counters expire after one hour and are removed on subsequent requests. Supabase Auth stores account email, identity identifiers, authentication events and hashed credentials for password accounts. Google sign-in, when enabled, shares the identity information authorised on its consent screen, typically email, name and profile image; we do not request Gmail or Drive access. Saved recipes contain the URL, extraction instructions, schema, template, redaction preference and account identifier. The operator can access records for support and abuse handling.",
+        "Coscina stores your email or username, account ID, salted password hash, hashed recovery code and hashed session tokens. An email is a login name only. We do not verify it or send sign-in messages. We limit attempts with a keyed hash of the network address. Saved recipes contain the URL, extraction instructions, schema, template, redaction preference and account identifier. The operator can access records for support and abuse handling.",
       ],
       [
         "3. Extraction content and local state",
@@ -66,11 +66,11 @@ const documents = {
       ],
       [
         "5. Providers and international transfers",
-        "Supabase provides authentication and a Postgres database in the configured Mumbai region. Vercel provides hosting and infrastructure logs, which may include request IP addresses, user agents and paths under its platform retention settings. Google processes OAuth identity information only if you choose its sign-in option. When the operator configures OpenAI extraction, your prompt and selected source text are transmitted to OpenAI; provider retention and regional processing depend on the operator’s account settings and agreement. No provider is used to train a Coscina model in this release. The operator must establish processor agreements and applicable transfer safeguards before commercial launch.",
+        "Vercel provides private account and workspace storage in the US, hosting and infrastructure logs, which may include request IP addresses, user agents and paths under its platform retention settings. Accounts created before the switch may remain with Supabase in Mumbai until deleted. Those records are separate from current accounts. When the operator configures OpenAI extraction, your prompt and selected source text are transmitted to OpenAI; provider retention and regional processing depend on the operator’s account settings and agreement. No provider is used to train a Coscina model in this release. The operator must establish processor agreements and applicable transfer safeguards before commercial launch.",
       ],
       [
         "6. Retention and security",
-        "Saved recipes and account records remain until deleted or the account is removed. Request account deletion through the operator contact; verified requests are handled within applicable legal deadlines. Rate-limit buckets expire operationally and should be purged by the operator after 30 days. Necessary security or legal records may be retained for a justified, documented period. Supabase row-level security restricts account data to its owner. TLS, server-side access checks and restricted extraction help protect data, but no system is risk-free.",
+        "Saved recipes and account records remain until deleted or the account is removed. Request account deletion through the operator contact; verified requests are handled within applicable legal deadlines. Rate-limit buckets expire operationally and should be purged by the operator after 30 days. Necessary security or legal records may be retained for a justified, documented period. Coscina checks the session on the server before accessing a private workspace. TLS, server-side access checks and restricted extraction help protect data, but no system is risk-free.",
       ],
       [
         "7. Your rights and choices",
@@ -78,7 +78,7 @@ const documents = {
       ],
       [
         "8. Cookies, children and updates",
-        "Essential authentication cookies and browser storage maintain and refresh your session; signing out clears the active session. This release uses no optional advertising cookies. The service is intended for adults, not children. If we learn that child data was collected unlawfully, we will take appropriate deletion steps. This policy is dated 15 December 2026 and will be updated when processing materially changes.",
+        "An essential cookie keeps you signed in for up to 14 days. Signing out ends the active session. This release uses no optional advertising cookies. The service is intended for adults, not children. If we learn that child data was collected unlawfully, we will take appropriate deletion steps. This policy is dated 15 December 2026 and will be updated when processing materially changes.",
       ],
     ],
   },
@@ -124,7 +124,7 @@ const documents = {
       ],
       [
         "3. Extract a public page",
-        "Create a username and password, save your one-time recovery code somewhere private and open the workspace. Choose Use sample URL to try our live catalog or enter the final public HTTPS address. Your account is limited to 50 usage reservations per UTC day and one request per domain at a time. robots and target requests each reserve capacity. Crawl-delay above 10 seconds, redirects, non-HTML pages, blocked domains and access challenges are refused. Pages requiring JavaScript rendering are not supported in this release.",
+        "Create an account with an email or username and a password, save your one-time recovery code somewhere private and open the workspace. Choose Use sample URL to try our live catalog or enter the final public HTTPS address. Your account is limited to 50 usage reservations per 24-hour window and one request per domain at a time. robots and target requests each reserve capacity. Crawl-delay above 10 seconds, redirects, non-HTML pages, blocked domains and access challenges are refused. Pages requiring JavaScript rendering are not supported in this release.",
       ],
       [
         "4. Model-assisted extraction",
@@ -132,7 +132,7 @@ const documents = {
       ],
       [
         "5. Export and integrate",
-        "Switch between JSON, CSV and Markdown after a run, then copy or download. CSV cells with formula-like prefixes are escaped to reduce spreadsheet formula execution risk. The API playground generates cURL, TypeScript and Python requests from your configuration. POST /api/demo is public. POST /api/extract and POST /api/jobs require a Supabase cookie session. API-key authentication and billing are deliberately deferred to the service interfaces.",
+        "Switch between JSON, CSV and Markdown after a run, then copy or download. CSV cells with formula-like prefixes are escaped to reduce spreadsheet formula execution risk. The API playground generates cURL, TypeScript and Python requests from your configuration. POST /api/demo is public. POST /api/extract and POST /api/jobs require a Coscina session cookie. API-key authentication and billing are deliberately deferred to the service interfaces.",
       ],
       [
         "6. API request contract",

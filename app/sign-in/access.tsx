@@ -9,8 +9,7 @@ const labels = {
   login: "Sign in",
   create: "Create account",
   recover: "Reset password",
-  "reset-email": "Send reset link",
-  update: "Set password",
+  update: "Change password",
 };
 type Mode = keyof typeof labels;
 export function Access({ initial }: { initial: Mode }) {
@@ -19,8 +18,7 @@ export function Access({ initial }: { initial: Mode }) {
     [busy, setBusy] = useState(false),
     [error, report] = useState(""),
     [message, say] = useState(""),
-    [code, saveCode] = useState(""),
-    [signed, session] = useState(false);
+    [code, saveCode] = useState("");
   function change(next: Mode) {
     setMode(next);
     reveal(false);
@@ -34,20 +32,6 @@ export function Access({ initial }: { initial: Mode }) {
     say("");
     const values = Object.fromEntries(new FormData(form));
     try {
-      if (mode === "update") {
-        const { browserAuth } = await import("@/lib/auth/client");
-        const auth = browserAuth();
-        if (
-          !auth ||
-          (await auth.auth.updateUser({ password: String(values.password) }))
-            .error
-        )
-          throw Error(
-            "Could not set the password. Try a new password or request another link.",
-          );
-        location.replace("/dashboard");
-        return;
-      }
       const res = await fetch("/api/account", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -55,13 +39,8 @@ export function Access({ initial }: { initial: Mode }) {
       });
       const data = await res.json();
       if (!res.ok) throw Error(data.error);
-      if (data.sent)
-        say(
-          "If eligible, open the link in this browser. Go to Password in your workspace to set a new one.",
-        );
-      else if (data.code) {
+      if (data.code) {
         saveCode(data.code);
-        session(data.signedIn);
       } else {
         location.replace("/dashboard");
         return;
@@ -74,7 +53,6 @@ export function Access({ initial }: { initial: Mode }) {
       setBusy(false);
     }
   }
-  const mail = mode === "reset-email";
   return (
     <div className="access">
       <header className="bar">
@@ -89,7 +67,7 @@ export function Access({ initial }: { initial: Mode }) {
               <h1>Save your recovery code</h1>
               <p>
                 Keep this code in a password manager. You’ll need it and your
-                username to reset your password. It only appears once.
+                email or username to reset your password. It only appears once.
               </p>
               <button
                 className="recovery"
@@ -105,9 +83,9 @@ export function Access({ initial }: { initial: Mode }) {
                 <code>{code}</code>
                 <Copy size={17} />
               </button>
-              <a className="primary" href={signed ? "/dashboard" : "/sign-in"}>
-                {signed ? "Open workspace" : "Sign in"} <ArrowRight size={17} />
-              </a>
+              <Link className="primary" href="/dashboard" prefetch={false}>
+                Open workspace <ArrowRight size={17} />
+              </Link>
             </>
           ) : (
             <>
@@ -116,20 +94,16 @@ export function Access({ initial }: { initial: Mode }) {
                   ? "Welcome back"
                   : mode === "create"
                     ? "Create your workspace"
-                    : mail
-                      ? "Email recovery"
-                      : labels[mode]}
+                    : labels[mode]}
               </h1>
               <p>
                 {mode === "login"
-                  ? "Sign in to Coscina to pick up where you left off."
+                  ? "Enter the email or username you signed up with."
                   : mode === "create"
-                    ? "Use 3 to 32 letters, numbers or underscores. You’ll get a private recovery code after signup."
+                    ? "Choose an email or username and a password. No email confirmation required."
                     : mode === "recover"
                       ? "Use the code you saved when you created your account."
-                      : mail
-                        ? "For existing email accounts only."
-                        : "Choose a new password for your account."}
+                      : "Changing your password signs out other devices and replaces your recovery code."}
               </p>
               <form
                 key={mode}
@@ -140,19 +114,16 @@ export function Access({ initial }: { initial: Mode }) {
               >
                 {mode !== "update" && (
                   <label>
-                    {mail
-                      ? "Email address"
-                      : mode === "login"
-                        ? "Username or email"
-                        : "Username"}
+                    Email or username
                     <input
                       name="handle"
-                      type={mail ? "email" : "text"}
+                      type="text"
+                      maxLength={254}
                       required
                       autoComplete="username"
                       autoCapitalize="none"
                       spellCheck={false}
-                      placeholder={mail ? "you@example.com" : "Your username"}
+                      placeholder="you@example.com or username"
                     />
                   </label>
                 )}
@@ -162,37 +133,50 @@ export function Access({ initial }: { initial: Mode }) {
                     <input name="recovery" required autoComplete="off" />
                   </label>
                 )}
-                {!mail && (
+                {mode === "update" && (
                   <label>
-                    {mode === "recover" ? "New password" : "Password"}
-                    <span className="secret">
-                      <input
-                        name="password"
-                        type={show ? "text" : "password"}
-                        autoComplete={
-                          mode === "login" ? "current-password" : "new-password"
-                        }
-                        required
-                        minLength={mode === "login" ? 1 : 10}
-                        placeholder={
-                          mode === "login"
-                            ? "Your password"
-                            : "At least 10 characters"
-                        }
-                      />
-                      <button
-                        type="button"
-                        aria-label={show ? "Hide password" : "Show password"}
-                        onClick={() => reveal(!show)}
-                      >
-                        {show ? <EyeOff size={18} /> : <Eye size={18} />}
-                      </button>
-                    </span>
+                    Current password
+                    <input
+                      type="password"
+                      name="current"
+                      autoComplete="current-password"
+                      required
+                    />
                   </label>
                 )}
+                <label>
+                  {mode === "recover" || mode === "update"
+                    ? "New password"
+                    : "Password"}
+                  <span className="secret">
+                    <input
+                      name="password"
+                      type={show ? "text" : "password"}
+                      autoComplete={
+                        mode === "login" ? "current-password" : "new-password"
+                      }
+                      required
+                      maxLength={256}
+                      minLength={mode === "login" ? 1 : 10}
+                      placeholder={
+                        mode === "login"
+                          ? "Your password"
+                          : "At least 10 characters"
+                      }
+                    />
+                    <button
+                      type="button"
+                      aria-label={show ? "Hide password" : "Show password"}
+                      onClick={() => reveal(!show)}
+                    >
+                      {show ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </span>
+                </label>
                 {mode === "login" && (
                   <button
                     className="forgot"
+                    disabled={busy}
                     type="button"
                     onClick={() => change("recover")}
                   >
@@ -205,22 +189,19 @@ export function Access({ initial }: { initial: Mode }) {
                   <ArrowRight size={17} />
                 </button>
               </form>
-              {mode === "recover" && (
-                <button onClick={() => change("reset-email")}>
-                  Recover an email account
-                </button>
-              )}
               {mode === "login" ? (
                 <p>
                   New here?{" "}
-                  <button onClick={() => change("create")}>
+                  <button disabled={busy} onClick={() => change("create")}>
                     Create account
                   </button>
                 </p>
               ) : mode === "update" ? (
                 <Link href="/dashboard">Back to workspace</Link>
               ) : (
-                <button onClick={() => change("login")}>Back to sign in</button>
+                <button disabled={busy} onClick={() => change("login")}>
+                  Back to sign in
+                </button>
               )}
             </>
           )}

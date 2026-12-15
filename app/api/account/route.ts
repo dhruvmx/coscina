@@ -1,106 +1,139 @@
-import { createHmac } from "node:crypto";
-import { serverAuth } from "@/lib/auth/server";
+import { createHmac, randomBytes, randomUUID } from "node:crypto";
+import {
+  type Account,
+  accountPath,
+  addSession,
+  currentSession,
+  hashPassword,
+  setSession,
+  verifyPassword,
+} from "@/lib/auth/server";
+import { consume, digest, read, write } from "@/lib/storage";
 import { limitedJSON } from "@/lib/http";
 import { z } from "zod";
 
-const account = z.object({
-  operation: z.enum(["login", "create", "recover", "reset-email"]),
-  handle: z.string().trim().toLowerCase().max(254),
+const input = z.object({
+  operation: z.enum(["login", "create", "recover", "update", "logout"]),
+  handle: z.string().trim().toLowerCase().max(254).default(""),
   password: z.string().max(256).default(""),
-  recovery: z.string().max(70).default(""),
+  current: z.string().max(256).default(""),
+  recovery: z.string().trim().toLowerCase().max(70).default(""),
 });
-function fail(error: string, status = 400) {
-  return Response.json({ error }, { status });
+function reply(body: object, status = 200) {
+  return Response.json(body, {
+    status,
+    headers: { "Cache-Control": "no-store" },
+  });
 }
+const fail = (error: string, status = 400) => reply({ error }, status);
 export async function POST(request: Request) {
+  const origin = request.headers.get("origin");
+  // Next may use its internal localhost URL even for a public request.
+  const url = new URL(request.url);
+  const host = request.headers.get("host") ?? url.host;
+  const protocol = process.env.VERCEL ? "https:" : url.protocol;
   if (
-    !request.headers.get("content-type")?.startsWith("application/json") ||
+    request.headers.get("content-type")?.split(";")[0] !== "application/json" ||
+    (origin && origin !== protocol + "//" + host) ||
     request.headers.get("sec-fetch-site") === "cross-site"
   )
     return fail("Open Coscina and try again.", 403);
-  const input = account.safeParse(
-    await limitedJSON(request, 2048).catch(() => null),
+  const parsed = input.safeParse(
+    await limitedJSON(request, 3072).catch(() => null),
   );
-  if (!input.success) return fail("Check your account details.");
-  const { operation, handle, password, recovery } = input.data;
-  const auth = await serverAuth();
-  const down = () =>
-    fail("Account service unavailable. Please try again shortly.", 503);
-  if (!auth) return down();
-  const isEmail = handle.includes("@");
-  if (
-    isEmail
-      ? !z.email().safeParse(handle) || handle.endsWith(".invalid")
-      : !/^\w{3,32}$/.test(handle)
-  )
-    return fail(
-      "Use 3 to 32 letters, numbers or underscores for your username.",
-    );
-  const email = isEmail ? handle : handle + "@accounts.coscina.invalid";
+  if (!parsed.success) return fail("Check your account details.");
+  const { operation, handle, password, current, recovery } = parsed.data;
   try {
-    if (operation === "reset-email") {
-      if (!isEmail) return fail("Enter your account email.");
-      const { error } = await auth.auth.resetPasswordForEmail(email, {
-        redirectTo: process.env.NEXT_PUBLIC_SITE_URL + "/auth/callback",
-      });
-      if (error)
-        return fail(
-          "Email recovery isn’t available for this address. Contact support.",
+    if (operation === "logout") {
+      const session = await currentSession();
+      if (session) {
+        const account = session.value;
+        account.sessions = account.sessions.filter(
+          (s) => s.hash !== session.hash,
         );
-      return Response.json({ sent: true });
+        await write(session.path, account, session.etag);
+      }
+      await setSession("");
+      return reply({ signedIn: false });
     }
+    if (
+      operation !== "update" &&
+      !/^\w{3,32}$/.test(handle) &&
+      !z.email().safeParse(handle).success
+    )
+      return fail(
+        "Enter an email or a username with 3–32 letters, numbers or underscores.",
+      );
+    if (!password || (operation !== "login" && password.length < 10))
+      return fail("Use a password with 10 or more characters.");
+
+    const ip =
+      request.headers.get("x-vercel-forwarded-for")?.split(",")[0] || "local";
+    const client = createHmac("sha256", process.env.BLOB_READ_WRITE_TOKEN!)
+      .update(ip)
+      .digest("hex");
+    const signup = operation === "create";
+    const cap = signup ? 8 : 25;
+    if (
+      !(await consume(
+        "limits/" + operation + "/" + client,
+        cap,
+        signup ? 3600000 : 900000,
+      ))
+    )
+      return fail("Too many attempts. Please try again later.", 429);
+
+    const session = operation === "update" ? await currentSession() : null;
+    if (operation === "update" && !session) return fail("Sign in again.", 401);
+    const path = session?.path ?? accountPath(digest(handle));
+    const stored = session ?? (await read<Account>(path));
+    let account: Account;
     let code: string | undefined;
-    if (operation !== "login") {
-      if (isEmail)
+    if (signup) {
+      if (stored)
+        return fail("That email or username is taken. Try signing in.", 409);
+      account = {
+        id: randomUUID(),
+        handle,
+        password: "",
+        recoveryHash: "",
+        sessions: [],
+      };
+    } else if (operation === "recover") {
+      if (
+        !stored ||
+        !recovery ||
+        digest(recovery.replaceAll("-", "")) !== stored.value.recoveryHash
+      )
+        return fail("Check your account and recovery code.", 401);
+      account = stored.value;
+    } else {
+      const verified = await verifyPassword(
+        operation === "update" ? current : password,
+        stored?.value.password,
+      );
+      if (!verified || !stored)
         return fail(
-          "Use your username here. Email accounts can request a reset link.",
+          operation === "update"
+            ? "Check your current password."
+            : "Check your email or username and password.",
+          401,
         );
-      if (password.length < 10 || Buffer.byteLength(password) > 72)
-        return fail("Use at least 10 characters and at most 72 bytes.");
-      const key = process.env.ACCOUNT_SERVICE_KEY;
-      if (!key) return down();
-      const ip =
-        request.headers.get("x-vercel-forwarded-for")?.split(",")[0] || "local";
-      const response = await fetch(
-        process.env.NEXT_PUBLIC_SUPABASE_URL +
-          "/functions/v1/workspace-account",
-        {
-          method: "POST",
-          headers: { "content-type": "application/json", "x-account-key": key },
-          body: JSON.stringify({
-            operation,
-            handle,
-            password,
-            recovery: recovery.trim().toLowerCase().replaceAll("-", ""),
-            client: createHmac("sha256", key).update(ip).digest("hex"),
-          }),
-          signal: AbortSignal.timeout(18000),
-        },
-      );
-      const body = await response.json();
-      if (!response.ok || !body.code)
-        return body.error && response.status < 500
-          ? fail(body.error, response.status)
-          : down();
-      code = body.code;
+      account = stored.value;
     }
-    const { data, error } = await auth.auth.signInWithPassword({
-      email,
-      password,
-    });
-    if (code)
-      return Response.json(
-        { code, signedIn: !!data.session },
-        { headers: { "Cache-Control": "no-store" } },
-      );
-    if (error)
-      return error.status === 429
-        ? fail("Too many attempts. Wait a minute and try again.", 429)
-        : error.status && error.status >= 500
-          ? down()
-          : fail("Check your username or email and password.", 401);
-    return Response.json({ signedIn: true });
+    if (operation !== "login") {
+      account.password = await hashPassword(password);
+      code = randomBytes(16).toString("hex");
+      account.recoveryHash = digest(code);
+    }
+    const value = addSession(account, operation !== "login");
+    await write(path, account, stored?.etag);
+    await setSession(value);
+    return reply({ signedIn: true, code });
   } catch {
-    return down();
+    return fail(
+      "Could not complete this request. Please try again shortly.",
+      503,
+    );
   }
 }

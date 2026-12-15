@@ -4,7 +4,7 @@
 
 - Live: **https://coscina.vercel.app** (also https://coscina-lallupandey1997-9877s-projects.vercel.app).
 - Private GitHub: **https://github.com/dhruvmx/coscina**.
-- Supabase project: https://supabase.com/dashboard/project/irmdooodbgtlvuwbypir — new free project in Mumbai, workspace migrations applied.
+- Production storage is the private Vercel Blob store coscina-private-workspace.
 - Figma: https://www.figma.com/design/JgQCzzcYQToFxANlpDkdb8 — editable exploration and final light/dark wordmarks. One Figma AI generation used credits.
 - Google Cloud: https://console.cloud.google.com/auth/overview/create?project=aerial-rarity-517207-s9 — dedicated **Coscina** project created, no billing account or paid APIs attached.
 
@@ -15,9 +15,9 @@ The public landing page contains an editable fixture. Sign in at /sign-in to use
 
 ## Sign-in
 
-New accounts use a username and password. Save the recovery code once. Password recovery replaces it. The application cannot recover a lost password without the code. For legacy real email accounts, choose Forgot password, Recover an email account, then follow the link in the same browser and open Password. Supabase's default delivery is restricted to project team recipients. No email delivery is required for username accounts. Google is absent from the sign-in page. The earlier Google branding check remained unresolved. Its provider settings were left alone.
+Create an account with an email or username and a password. Email is an unverified login identifier. Sign-in and recovery send no messages. Save the recovery code shown once at registration. Password changes and resets revoke prior sessions and replace the code. Sign out removes the current session. Existing provider accounts must register separately. No previous credentials are imported.
 
-Apply migrations in order, then deploy supabase/functions/workspace-account. Generate a random 32-byte hex ACCOUNT_SERVICE_KEY on the server and set its SHA-256 hex digest in the Edge Function's header comparison. Set the raw key in .env.local and encrypted production settings only. The function verifies that header before processing signup or recovery, so deploy with gateway JWT verification off for this function. On rotation update both sides. Never expose the service role to Next.js. Check the production Site URL and /auth/callback allowlist for any legacy email recovery.
+Connect a private Vercel Blob store to supply BLOB_READ_WRITE_TOKEN. Use a separate store for local development. Keep the token server-only. The running application no longer calls Supabase. The old migrations and function are retained solely as historical files.
 
 ## Model extraction
 
@@ -30,15 +30,15 @@ Suggest fields recognises common English labels using local rules. Review fields
 
 ## Release checks
 
-Run npm run typecheck, npm run lint, npm test and npm run build. Start with npm start and run npm run test:e2e in another terminal. Desktop and phone checks cover the sample, output formats, keyboard, responsive layout, navigation and protected routes. A separate release exercise used temporary accounts against Supabase for registration, login, saving, reopening, deleting, recovery and signing out. The local production build read 20 books from books.toscrape.com. See SECURITY.md for the network boundary and quotas.
+Run npm run typecheck, npm run lint, npm test and npm run build. Start with npm start and run npm run test:e2e in another terminal. Desktop and phone checks cover the sample, output formats, keyboard, responsive layout, navigation and protected routes. A separate release exercise used temporary accounts against private storage for registration, login, saving, reopening, deleting, recovery and signing out. The local production build read 20 books from books.toscrape.com. See SECURITY.md for the network boundary and quotas.
 
 ## Operating limits
 
 Terms, Privacy and Bot/Opt-Out pages are **production-structured drafts requiring qualified legal counsel before commercial launch**. Finalise operator legal identity/address, applicable jurisdiction, processor/transfer agreements, retention, request handling, any statutory representative or grievance contact and copyright-notice process. Software cannot establish that an extraction is lawful. The user attestation supplements, rather than replaces, the operator's obligations.
 
-The service processes single HTML pages; it does not render JavaScript or fetch PDFs. Redirects are refused. robots.txt failures stop extraction. Crawl delays over 10 seconds are refused. The global Postgres limiter permits 50 reservations/user/UTC day, normally two per successful extraction. PII detection and access-wall detection are heuristic, not comprehensive. The current CSP permits inline bootstrap scripts/styles required by the current rendering approach; a nonce-based policy is a further hardening opportunity.
+The service processes single HTML pages; it does not render JavaScript or fetch PDFs. Redirects are refused. robots.txt failures stop extraction. Crawl delays over 10 seconds are refused. The private store permits 50 reservations per user per 24-hour window, normally two per successful extraction. PII detection and access-wall detection are heuristic, not comprehensive. The current CSP permits inline bootstrap scripts/styles required by the current rendering approach; a nonce-based policy is a further hardening opportunity.
 
-Secrets remain out of Git. `.env.local` contains local configuration; `.env.example` documents all required names. Vercel has encrypted Supabase publishable settings, approved public contact, blocklist and activation flag. Maintain `BLOCKED_DOMAINS` for verified opt-outs; it covers subdomains. Add an operator job to purge private rate-limit buckets older than 30 days and review free-tier limits/abuse monitoring before wider promotion.
+Secrets remain out of Git. `.env.local` contains local configuration; `.env.example` documents all required names. Vercel has a private Blob token, approved public contact, blocklist and activation flag. Maintain `BLOCKED_DOMAINS` for verified opt-outs; it covers subdomains. Add an operator job to purge private rate-limit buckets older than 30 days and review free-tier limits/abuse monitoring before wider promotion.
 
 
 ## Phase 2

@@ -404,12 +404,12 @@ export function Workbench({
                 aria-label="Sign out"
                 title="Sign out"
                 onClick={async () => {
-                  const { browserAuth } = await import("@/lib/auth/client");
-                  const res = await browserAuth()?.auth.signOut({
-                    scope: "local",
-                  });
-                  if (res?.error) tell("Sign out failed. Try again.");
-                  else location.replace("/");
+                  try {
+                    await api("/api/account", "POST", { operation: "logout" });
+                    location.replace("/");
+                  } catch {
+                    tell("Sign out failed. Try again.");
+                  }
                 }}
               >
                 <LogOut />
