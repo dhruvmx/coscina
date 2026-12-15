@@ -45,20 +45,6 @@ export default function RootLayout({
           Skip to content
         </a>
         {children}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "SoftwareApplication",
-              name: "Coscina",
-              applicationCategory: "DeveloperApplication",
-              operatingSystem: "Web",
-              description: site.description,
-              url: site.url,
-            }).replace(/</g, "\\u003c"),
-          }}
-        />
         <Motion />
       </body>
     </html>

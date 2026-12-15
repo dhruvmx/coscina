@@ -778,9 +778,9 @@ export function Workbench({
                   <>
                     <span>
                       <Check size={15} />
-                      {result.metadata.records} records
+                      {result.metadata.records} {result.metadata.records === 1 ? "record" : "records"}
                     </span>
-                    <span>{result.metadata.fields} fields</span>
+                    <span>{result.metadata.fields} {result.metadata.fields === 1 ? "field" : "fields"}</span>
                     <span>{result.metadata.latencyMs} ms</span>
                     <span>{result.metadata.mode}</span>
                     {result.metadata.tokens != null && (
@@ -884,7 +884,7 @@ export function Workbench({
                       {item.url || item.source}
                       <small>
                         {new Date(item.created_at).toLocaleString()} ·{" "}
-                        {item.prompt ?? item.records + " records"}
+                        {item.prompt ?? item.records + (item.records === 1 ? " record" : " records")}
                       </small>
                     </span>
                     <ChevronRight size={16} />

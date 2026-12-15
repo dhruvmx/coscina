@@ -167,7 +167,7 @@ export function DynamicIsland({
     : error
       ? "Needs your attention"
       : result
-        ? `${result.metadata.records} records extracted`
+        ? `${result.metadata.records} ${result.metadata.records === 1 ? "record" : "records"} extracted`
         : "Ready to extract";
   return (
     <div className="island-anchor">

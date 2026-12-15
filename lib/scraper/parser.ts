@@ -53,6 +53,8 @@ export function parsePage(html: string, fields: Field[], source: string) {
     (o) =>
       ![
         "WebSite",
+        "SoftwareApplication",
+        "WebApplication",
         "Organization",
         "BreadcrumbList",
         "ListItem",
