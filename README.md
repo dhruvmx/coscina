@@ -1,8 +1,29 @@
 # Coscina
 
-A Next.js workbench for extracting structured data from public HTML: JSON, CSV and Markdown, with an instant local-fixture demo.
+Coscina turns public web pages into structured data. Choose the fields you need, preview the rows, and export CSV, JSON or Markdown.
 
-Register with an email or username and a password at /sign-in, store the one-time recovery code, and open the workspace. Choose Use sample URL, confirm access and run a live extraction. Recipes save configurations. Enable Save to history to keep the returned rows. See [DESIGN.md](DESIGN.md) for the visual system.
+https://github.com/user-attachments/assets/54f72d78-f8f6-4162-901f-5a4420930df6
+
+[Try the demo](https://coscina.vercel.app/#workbench) · [Open the workspace](https://coscina.vercel.app/dashboard) · [Read the docs](https://coscina.vercel.app/docs)
+
+<details>
+<summary>Video transcript · How does a price become data? (35 seconds)</summary>
+
+An $89 desk light appears in a catalog alongside a $24 notebook and a $38 tray. Would you copy each price?
+
+In Coscina, select **Use sample URL**. Ask for each product’s name and price, then select **Suggest fields**. Check that the two fields are correct and confirm you have permission to use the source. Select **Run extraction**.
+
+Each product gets one row in the table. Download the CSV to compare prices. The desk light costs the most at $89.
+
+</details>
+
+## Get started
+
+[Create an account](https://coscina.vercel.app/sign-in?create=1) with an email or username and a password. Save the one-time recovery code and open the workspace. Choose **Use sample URL**, confirm access and run a live extraction. Save a recipe to reuse the configuration. Enable **Save to history** to keep the returned rows.
+
+## Run locally
+
+The Next.js workbench includes a demo that uses bundled sample data. See [DESIGN.md](DESIGN.md) for the visual system.
 
 ```sh
 npm ci
